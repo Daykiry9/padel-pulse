@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { FormField } from '@/components/ui/form-field';
+import { celebrate } from '@/lib/celebrate';
 import { registerToTournament } from '@/lib/tournament-actions';
 
 interface TeamOption {
@@ -35,12 +36,15 @@ export function RegisterButton({ tournamentId, mode, teams, label }: Props) {
 
   function submit(formData: FormData) {
     setError(undefined);
+    // El confeti sale del boton que se toco.
+    const rect = (document.activeElement as HTMLElement | null)?.getBoundingClientRect();
     startTransition(async () => {
       const res = await registerToTournament(formData);
       if (!res.ok) {
         setError(res.error ?? 'Error al inscribir');
         return;
       }
+      celebrate(rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : undefined);
       router.refresh();
     });
   }
